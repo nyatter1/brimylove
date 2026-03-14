@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Bri ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap');
+        body { font-family: 'Quicksand', sans-serif; overflow: hidden; }
+        h1 { font-family: 'Pacifico', cursive; }
+        .heart {
+            position: absolute;
+            top: -20vh;
+            animation: fall 10s linear infinite;
+            color: rgba(255, 105, 180, 0.6);
+            z-index: 0;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+        .content-card { z-index: 10; position: relative; }
+        .hover-grow:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-red-100 to-pink-300 flex items-center justify-center relative">
+
+    <div id="hearts-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <div class="content-card bg-white/60 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-2xl w-11/12 border border-white/50">
+        <div id="main-content">
+            <div class="text-6xl mb-6 animate-bounce">💌</div>
+            <h1 class="text-5xl md:text-6xl text-pink-600 mb-8 drop-shadow-sm leading-tight pb-4">
+                Bri, will you be my girlfriend?
+            </h1>
+            
+            <div id="button-container" class="flex flex-col md:flex-row items-center justify-center gap-6 mt-8">
+                <button onclick="handleAnswer('Yes')" class="hover-grow bg-gradient-to-r from-pink-400 to-rose-500 text-white font-bold text-2xl py-4 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 w-full md:w-auto">
+                    YES! 💖
+                </button>
+                <button id="btn-no" onclick="handleAnswer('No')" class="bg-gray-200 text-gray-600 font-bold text-xl py-4 px-12 rounded-full shadow hover:bg-gray-300 transition-all duration-300 w-full md:w-auto">
+                    No 💔
+                </button>
+            </div>
+            <p id="status-text" class="hidden text-pink-600 font-semibold mt-6 animate-pulse text-lg"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        // Get these from your EmailJS Dashboard
+        const PUBLIC_KEY = "1_sNnT1arTzIvKFzp"; 
+        const SERVICE_ID = "service_43x8dmq";
+        const TEMPLATE_ID = "template_jm09l13";
+
+        // Initialize EmailJS
+        (function() {
+            if(PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+                emailjs.init({ publicKey: PUBLIC_KEY });
+            }
+        })();
+
+        async function handleAnswer(answer) {
+            const btnContainer = document.getElementById('button-container');
+            const statusText = document.getElementById('status-text');
+            
+            btnContainer.classList.add('hidden');
+            statusText.innerText = "Sending your answer to Hayden... 💌";
+            statusText.classList.remove('hidden');
+
+            // If API isn't set up, it will just show the screen (useful for previewing)
+            if (PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
+                console.log("Email not sent: API keys not configured.");
+                showSuccessScreen(answer);
+                return;
+            }
+
+            const templateParams = {
+                to_name: "Hayden",
+                from_name: "Bri",
+                message: answer === 'Yes' ? "Bri said YES! ❤️" : "Bri said No. 💔",
+                reply_to: "haydensixseven@gmail.com"
+            };
+
+            try {
+                await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams);
+                showSuccessScreen(answer);
+            } catch (error) {
+                console.error("EmailJS Error:", error);
+                statusText.innerText = "Error sending message. Redirecting to Mail...";
+                // Fallback to mailto if API fails
+                setTimeout(() => {
+                    window.location.href = `mailto:haydensixseven@gmail.com?subject=Bri said ${answer}&body=Bri clicked ${answer}`;
+                    showSuccessScreen(answer);
+                }, 1500);
+            }
+        }
+
+        function showSuccessScreen(answer) {
+            const mainContent = document.getElementById('main-content');
+            if (answer === 'Yes') {
+                mainContent.innerHTML = `
+                    <div class="text-7xl mb-6">🎉❤️</div>
+                    <h1 class="text-5xl md:text-6xl text-pink-600 mb-6 pb-4">YAY! Best day ever!</h1>
+                    <p class="text-2xl text-pink-800 font-semibold">Hayden has been notified!</p>
+                `;
+            } else {
+                mainContent.innerHTML = `
+                    <div class="text-7xl mb-6">😢🌧️</div>
+                    <h1 class="text-5xl md:text-6xl text-gray-600 mb-6 pb-4">Oh no...</h1>
+                    <p class="text-2xl text-gray-700 font-semibold">Hayden has been notified of your answer.</p>
+                `;
+            }
+        }
+
+        // Heart animation logic
+        const heartsContainer = document.getElementById('hearts-container');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerText = ['❤️', '💖', '💕', '🌸'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (Math.random() * 5 + 5) + "s";
+            heart.style.animationDelay = (Math.random() * 5) + "s";
+            heartsContainer.appendChild(heart);
+        }
+    </script>
+</body>
+</html>
